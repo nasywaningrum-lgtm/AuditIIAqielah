@@ -1,0 +1,606 @@
+================================================================================
+KODE GOOGLE APPS SCRIPT: SIMULATOR AUDIT SAMPLING SIKLUS PENJUALAN (ARENS CH. 15)
+================================================================================
+
+PETUNJUK PENEMPATAN BERKAS DI GOOGLE APPS SCRIPT:
+1. Di proyek Apps Script Anda, buka berkas skrip default (Code.gs atau Kode.gs).
+   - Hapus semua tulisan bawaan.
+   - Salin isi BAGIAN 1 di bawah ini dan tempelkan.
+
+2. Di panel kiri Apps Script, klik tombol '+' di samping 'Files' -> pilih 'HTML'.
+   - Beri nama persis: Index (JANGAN ketik .html karena otomatis terpasang).
+   - Hapus semua tulisan bawaan.
+   - Salin isi BAGIAN 2 di bawah ini dan tempelkan.
+
+3. Klik ikon Simpan (Ctrl + S), lalu lakukan Deployment:
+   - Klik 'Deploy' -> 'New deployment' -> Pilih jenis 'Web app'.
+   - Execute as: 'Me', Who has access: 'Anyone'.
+   - Klik 'Deploy' dan buka Web App URL yang dihasilkan.
+
+================================================================================
+BAGIAN 1: KODE SERVER-SIDE (Tempelkan pada berkas Code.gs atau Kode.gs)
+================================================================================
+
+function doGet() {
+  return HtmlService.createTemplateFromFile('Index')
+    .evaluate()
+    .setTitle('Simulator Audit Sampling - Siklus Penjualan')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+var SAMPLE_SIZE_TABLE = {
+  "5_2_0.00": 149, "5_2_0.25": 236, "5_2_0.50": 314,
+  "5_3_0.00": 99,  "5_3_0.25": 157, "5_3_0.50": 157, "5_3_0.75": 208,
+  "5_4_0.00": 74,  "5_4_0.50": 117, "5_4_1.00": 156,
+  "5_5_0.00": 59,  "5_5_0.50": 93,  "5_5_1.00": 93,  "5_5_1.50": 124, "5_5_2.00": 181,
+  "5_6_0.00": 49,  "5_6_0.50": 78,  "5_6_1.00": 78,  "5_6_1.50": 103, "5_6_2.00": 127,
+  "5_7_0.00": 42,  "5_7_1.00": 66,  "5_7_1.50": 88,  "5_7_2.00": 88,  "5_7_2.50": 109,
+  "5_8_0.00": 36,  "5_8_1.00": 58,  "5_8_2.00": 77,  "5_8_3.00": 114,
+  "5_9_0.00": 32,  "5_9_1.00": 51,  "5_9_2.00": 68,  "5_9_3.00": 84,
+  "5_10_0.00": 29, "5_10_1.00": 46, "5_10_2.00": 46, "5_10_3.00": 61, "5_10_4.00": 89,
+  "10_2_0.00": 114, "10_2_0.50": 194,
+  "10_3_0.00": 76,  "10_3_0.50": 129,
+  "10_4_0.00": 57,  "10_4_0.75": 96,  "10_4_1.00": 114,
+  "10_5_0.00": 45,  "10_5_0.50": 77,  "10_5_1.00": 77,  "10_5_1.50": 105,
+  "10_6_0.00": 38,  "10_6_1.00": 64,  "10_6_1.50": 86,  "10_6_2.00": 86,
+  "10_8_0.00": 28,  "10_8_1.00": 48,  "10_8_2.00": 48,  "10_8_3.00": 67,
+  "10_10_0.00": 22, "10_10_1.00": 38, "10_10_2.00": 38, "10_10_3.00": 52
+};
+
+var CUER_TABLE = {
+  "5_90_0": 3.3, "5_90_1": 5.2, "5_90_2": 6.8, "5_90_3": 8.4, "5_90_4": 9.9,
+  "5_93_0": 3.2, "5_93_1": 5.1, "5_93_2": 6.6, "5_93_3": 8.2, "5_93_4": 9.7,
+  "5_100_0": 3.0, "5_100_1": 4.7, "5_100_2": 6.2, "5_100_3": 7.6, "5_100_4": 9.0,
+  "5_60_0": 4.9, "5_60_1": 7.7, "5_60_2": 10.3, "5_60_3": 12.6,
+  "5_75_0": 4.0, "5_75_1": 6.2, "5_75_2": 8.3, "5_75_3": 10.2,
+  "10_90_0": 2.5, "10_90_1": 4.3, "10_90_2": 5.9, "10_90_3": 7.4,
+  "10_93_0": 2.5, "10_93_1": 4.2, "10_93_2": 5.8, "10_93_3": 7.2,
+  "10_100_0": 2.3, "10_100_1": 3.9, "10_100_2": 5.3, "10_100_3": 6.7
+};
+
+function calculateSampleSize(params) {
+  try {
+    var aro = parseFloat(params.aro);
+    var ter = parseFloat(params.ter);
+    var eper = parseFloat(params.eper);
+    var pop = parseInt(params.populationSize, 10);
+
+    var lookupKey = aro + "_" + ter + "_" + eper.toFixed(2);
+    var n = SAMPLE_SIZE_TABLE[lookupKey];
+
+    if (!n) {
+      if (aro === 5 && ter === 5 && eper <= 1.0) {
+        n = 93;
+      } else if (aro === 10 && ter === 5 && eper <= 1.0) {
+        n = 77;
+      } else {
+        n = Math.round((21.0 / (ter - eper)) * (aro === 5 ? 1.0 : 0.8));
+      }
+    }
+
+    if (pop && (n / pop > 0.10)) {
+      n = Math.round(n / (1 + (n / pop)));
+    }
+
+    var interval = Math.floor(pop / n);
+
+    return {
+      success: true,
+      sampleSize: n,
+      interval: interval,
+      message: "Ukuran sampel: " + n + " item (k = " + interval + ")"
+    };
+  } catch (error) {
+    return { success: false, error: error.toString() };
+  }
+}
+
+function generateSystematicSample(startInvoice, endInvoice, sampleSize, randomStartOffset) {
+  try {
+    var start = parseInt(startInvoice, 10);
+    var end = parseInt(endInvoice, 10);
+    var size = parseInt(sampleSize, 10);
+    var pop = (end - start) + 1;
+    var interval = Math.floor(pop / size);
+
+    var offset = parseInt(randomStartOffset, 10);
+    if (isNaN(offset) || offset <= 0 || offset > interval) {
+      offset = Math.floor(Math.random() * interval) + 1;
+    }
+
+    var list = [];
+    for (var i = 0; i < size; i++) {
+      var num = start + (offset - 1) + (i * interval);
+      if (num <= end) {
+        list.push({
+          sampleIndex: i + 1,
+          invoiceNumber: "INV-" + num,
+          rawNumber: num
+        });
+      }
+    }
+
+    return {
+      success: true,
+      sampleList: list,
+      intervalUsed: interval,
+      randomStartUsed: offset
+    };
+  } catch (err) {
+    return { success: false, error: err.toString() };
+  }
+}
+
+function evaluateAuditSample(evalData) {
+  try {
+    var aro = parseInt(evalData.aro, 10);
+    var ter = parseFloat(evalData.ter);
+    var n = parseInt(evalData.sampleSize, 10);
+    var dev1 = parseInt(evalData.devAttr1, 10);
+    var dev2 = parseInt(evalData.devAttr2, 10);
+
+    var ser1 = ((dev1 / n) * 100).toFixed(2);
+    var ser2 = ((dev2 / n) * 100).toFixed(2);
+
+    function calcCUER(d) {
+      var key = aro + "_" + n + "_" + d;
+      if (CUER_TABLE[key]) return CUER_TABLE[key];
+      key = aro + "_93_" + d;
+      if (CUER_TABLE[key]) return CUER_TABLE[key];
+      var z = (aro === 5) ? 3.0 : 2.3;
+      return parseFloat((((d + 1) * z / n) * 100).toFixed(1));
+    }
+
+    var cuer1 = calcCUER(dev1);
+    var cuer2 = calcCUER(dev2);
+    var isSupported = (cuer1 <= ter && cuer2 <= ter);
+
+    var conclusion = "";
+    var impactCR = "";
+    var impactPDR = "";
+    var actions = [];
+
+    if (isSupported) {
+      conclusion = "PENGENDALIAN EFEKTIF: Sampel audit mendukung penilaian awal risiko pengendalian rendah/moderat.";
+      impactCR = "TETAP RENDAH / MODERAT (Sesuai Rencana)";
+      impactPDR = "TETAP TINGGI / MODERAT";
+      actions = [
+        "Lanjutkan pengujian saldo piutang (Bab 16) sesuai rencana awal.",
+        "Gunakan ukuran sampel konfirmasi standar (Bab 17)."
+      ];
+    } else {
+      var maxCuer = Math.max(cuer1, cuer2);
+      conclusion = "PENGENDALIAN TIDAK EFEKTIF: CUER (" + maxCuer + "%) melampaui batas toleransi TER (" + ter + "%).";
+      impactCR = "DITINGKATKAN MENJADI TINGGI (CR = 1.00)";
+      impactPDR = "DITURUNKAN MENJADI RENDAH";
+      actions = [
+        "Revisi penilaian risiko pengendalian transaksi penjualan menjadi TINGGI.",
+        "Tingkatkan ukuran sampel konfirmasi piutang secara signifikan (Bab 16).",
+        "Perketat prosedur pengujian pisah batas penjualan (Sales Cutoff Test).",
+        "Lakukan pengujian penerimaan kas setelah tanggal neraca (Subsequent Cash Receipts) 100% pada akun material.",
+        "Terbitkan Surat Manajemen (Management Letter) terkait kelemahan signifikan pengendalian internal."
+      ];
+    }
+
+    return {
+      success: true,
+      serAttr1: ser1,
+      serAttr2: ser2,
+      cuerAttr1: cuer1,
+      cuerAttr2: cuer2,
+      ter: ter,
+      overallSupported: isSupported,
+      conclusionText: conclusion,
+      impactCR: impactCR,
+      impactPDR: impactPDR,
+      nextAuditActions: actions
+    };
+  } catch (err) {
+    return { success: false, error: err.toString() };
+  }
+}
+
+================================================================================
+BAGIAN 2: KODE USER INTERFACE (Tempelkan pada berkas Index.html)
+================================================================================
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <base target="_top">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body { background-color: #f4f6f9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    .card-audit { border: none; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    .header-panel { background: linear-gradient(135deg, #1e3a8a 0%, #0d9488 100%); color: white; padding: 25px 20px; border-radius: 0 0 16px 16px; margin-bottom: 25px; }
+    .nav-pills .nav-link.active { background-color: #1e3a8a; }
+    .nav-pills .nav-link { color: #475569; font-weight: 600; margin-right: 8px; border-radius: 8px; }
+    .table-sample { max-height: 380px; overflow-y: auto; display: block; }
+    .badge-dev { font-size: 0.85rem; background-color: #fee2e2; color: #991b1b; border: 1px solid #f87171; }
+    .stat-box { background-color: #ffffff; border-left: 4px solid #1e3a8a; padding: 15px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0,0,0,0.03); }
+  </style>
+</head>
+<body>
+
+  <div class="header-panel shadow-sm">
+    <div class="container">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <h2 class="h3 fw-bold mb-1"><i class="bi bi-shield-check"></i> Audit Sampling Simulator: Sales Cycle</h2>
+          <p class="mb-0 text-white-50">Mata Kuliah Auditing II — Berbasis Arens Chapter 15 & Pedoman Sampling Atribut AICPA</p>
+        </div>
+        <span class="badge bg-light text-dark px-3 py-2 fw-semibold">Versi 1.0 (GAS Cloud)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container pb-5">
+    
+    <ul class="nav nav-pills mb-4 justify-content-center" id="auditTab" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active" id="plan-tab" data-bs-toggle="pill" data-bs-target="#plan"><i class="bi bi-1-circle"></i> 1. Desain Sampling</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="select-tab" data-bs-toggle="pill" data-bs-target="#select"><i class="bi bi-2-circle"></i> 2. Penarikan Sampel</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="test-tab" data-bs-toggle="pill" data-bs-target="#test"><i class="bi bi-3-circle"></i> 3. Pengujian Lapangan</button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" id="eval-tab" data-bs-toggle="pill" data-bs-target="#eval"><i class="bi bi-4-circle"></i> 4. Evaluasi & Dampak</button>
+      </li>
+    </ul>
+
+    <div class="tab-content" id="auditTabContent">
+
+      <!-- TAHAP 1: PERENCANAAN SAMPLING -->
+      <div class="tab-pane fade show active" id="plan" role="tabpanel">
+        <div class="row g-4">
+          <div class="col-lg-6">
+            <div class="card card-audit p-4">
+              <h5 class="fw-bold text-primary mb-3"><i class="bi bi-sliders"></i> Parameter Audit Sampling</h5>
+              
+              <div class="mb-3">
+                <label class="form-label fw-semibold">Ukuran Populasi (N)</label>
+                <input type="number" id="popSize" class="form-control" value="5764">
+                <small class="text-muted">Total faktur penjualan kredit tahun buku berjalan.</small>
+              </div>
+
+              <div class="row mb-3">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">ARO (%)</label>
+                  <select id="aro" class="form-select">
+                    <option value="5" selected>5% (Tingkat Keyakinan 95%)</option>
+                    <option value="10">10% (Tingkat Keyakinan 90%)</option>
+                  </select>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold">TER (%)</label>
+                  <select id="ter" class="form-select">
+                    <option value="3">3%</option>
+                    <option value="4">4%</option>
+                    <option value="5" selected>5% (Standar Pengendalian Ketat)</option>
+                    <option value="6">6%</option>
+                    <option value="8">8%</option>
+                    <option value="10">10%</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <label class="form-label fw-semibold">EPER (%) - Estimasi Deviasi Populasi</label>
+                <select id="eper" class="form-select">
+                  <option value="0.00">0.00% (Pengendalian Sangat Baik)</option>
+                  <option value="0.50">0.50%</option>
+                  <option value="1.00" selected>1.00% (Historis Tahun Lalu)</option>
+                  <option value="1.50">1.50%</option>
+                  <option value="2.00">2.00%</option>
+                </select>
+              </div>
+
+              <button class="btn btn-primary w-100 py-2 fw-semibold" onclick="runCalculation()">
+                <i class="bi bi-calculator"></i> Hitung Ukuran Sampel (n)
+              </button>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="card card-audit p-4 h-100">
+              <h5 class="fw-bold text-dark mb-3"><i class="bi bi-info-circle"></i> Hasil Desain & Justifikasi Sampling</h5>
+              
+              <div id="planResultPlaceholder" class="text-center py-5 text-muted">
+                <i class="bi bi-arrow-left-circle display-4"></i>
+                <p class="mt-2">Silakan tentukan parameter audit di sebelah kiri dan klik Hitung.</p>
+              </div>
+
+              <div id="planResultContent" style="display: none;">
+                <div class="stat-box mb-3">
+                  <div class="text-muted small">Ukuran Sampel Awal (n)</div>
+                  <div class="h2 fw-bold text-primary mb-0" id="resSampleSize">0 Item</div>
+                </div>
+
+                <div class="stat-box mb-3" style="border-left-color: #0d9488;">
+                  <div class="text-muted small">Interval Penarikan Sistematik (k)</div>
+                  <div class="h3 fw-bold text-teal mb-0" id="resInterval">0</div>
+                  <small class="text-muted">Setiap kelipatan item ke-k akan ditarik sebagai sampel audit.</small>
+                </div>
+
+                <div class="alert alert-info py-2">
+                  <i class="bi bi-lightbulb"></i> <strong>Konsep Bab 15:</strong> Menurunkan ARO dari 10% ke 5% meningkatkan kebutuhan ukuran sampel karena auditor menuntut kepastian yang lebih tinggi.
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAHAP 2: PENARIKAN SAMPEL SISTEMATIK -->
+      <div class="tab-pane fade" id="select" role="tabpanel">
+        <div class="card card-audit p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-primary mb-0"><i class="bi bi-list-check"></i> Generator Pemilihan Sampel Sistematik</h5>
+            <span class="badge bg-secondary">Populasi Faktur: #10001 s.d. #15764</span>
+          </div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Nomor Faktur Awal</label>
+              <input type="number" id="startInv" class="form-control" value="10001">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Nomor Faktur Akhir</label>
+              <input type="number" id="endInv" class="form-control" value="15764">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Titik Awal Acak (Offset)</label>
+              <input type="number" id="randomStart" class="form-control" value="42">
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button class="btn btn-success w-100 fw-semibold" onclick="runSampleGeneration()">
+                <i class="bi bi-shuffle"></i> Tarik Sampel Fisik
+              </button>
+            </div>
+          </div>
+
+          <div id="sampleTableWrapper" style="display: none;">
+            <div class="table-responsive table-sample border rounded">
+              <table class="table table-hover table-striped mb-0 text-center">
+                <thead class="table-dark sticky-top">
+                  <tr>
+                    <th>No. Sampel</th>
+                    <th>Nomor Faktur</th>
+                    <th>Status Pengujian</th>
+                  </tr>
+                </thead>
+                <tbody id="sampleTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAHAP 3: PENGUJIAN LAPANGAN -->
+      <div class="tab-pane fade" id="test" role="tabpanel">
+        <div class="card card-audit p-4">
+          <h5 class="fw-bold text-primary mb-3"><i class="bi bi-clipboard2-pulse"></i> Pengujian Sampel Lapangan (Pengendalian Kunci)</h5>
+          <p class="text-muted">Masukkan jumlah deviasi pengendalian yang ditemukan oleh auditor lapangan selama melakukan vouching dokumen penjualan:</p>
+
+          <div class="row g-4 mt-1">
+            <div class="col-md-6">
+              <div class="border rounded p-3 bg-white h-100">
+                <div class="d-flex align-items-center mb-2">
+                  <span class="badge bg-primary me-2">Atribut 1</span>
+                  <h6 class="fw-bold mb-0">Otorisasi Kredit oleh Manajer Kredit</h6>
+                </div>
+                <small class="text-muted d-block mb-3">Tujuan Audit Terkait Transaksi: <strong>Keterjadian (Occurrence)</strong></small>
+                <label class="form-label fw-semibold">Jumlah Deviasi Ditemukan:</label>
+                <input type="number" id="devAttr1" class="form-control" value="2" min="0">
+                <small class="text-danger mt-1 d-block"><i class="bi bi-exclamation-triangle"></i> Contoh: Faktur tanpa paraf kredit / limit kredit terlampaui.</small>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="border rounded p-3 bg-white h-100">
+                <div class="d-flex align-items-center mb-2">
+                  <span class="badge bg-primary me-2">Atribut 2</span>
+                  <h6 class="fw-bold mb-0">Verifikasi Surat Jalan & Akurasi Faktur</h6>
+                </div>
+                <small class="text-muted d-block mb-3">Tujuan Audit Terkait Transaksi: <strong>Akurasi & Keterjadian</strong></small>
+                <label class="form-label fw-semibold">Jumlah Deviasi Ditemukan:</label>
+                <input type="number" id="devAttr2" class="form-control" value="2" min="0">
+                <small class="text-danger mt-1 d-block"><i class="bi bi-exclamation-triangle"></i> Contoh: Surat jalan tidak ada / kuantitas faktur > kuantitas kirim.</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 text-end">
+            <button class="btn btn-primary px-4 py-2 fw-semibold" onclick="goToEvaluation()">
+              Lanjutkan ke Evaluasi Hasil Audit <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAHAP 4: EVALUASI & DAMPAK KE AUDIT LANJUTAN -->
+      <div class="tab-pane fade" id="eval" role="tabpanel">
+        <div class="card card-audit p-4">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+            <h5 class="fw-bold text-primary mb-0"><i class="bi bi-award"></i> Evaluasi Hasil Sampling & Implikasi Audit</h5>
+            <button class="btn btn-outline-primary btn-sm" onclick="runEvaluation()"><i class="bi bi-arrow-clockwise"></i> Hitung Ulang Evaluasi</button>
+          </div>
+
+          <div id="evalResultContent">
+            <div class="row g-3 mb-4">
+              <div class="col-md-6">
+                <div class="stat-box">
+                  <div class="fw-bold text-dark mb-1">Hasil Atribut 1 (Otorisasi Kredit)</div>
+                  <div class="d-flex justify-content-between">
+                    <span>Sample Exception Rate (SER):</span>
+                    <strong id="evalSer1">0%</strong>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span>Computed Upper Exception Rate (CUER):</span>
+                    <strong class="text-danger" id="evalCuer1">0%</strong>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="stat-box">
+                  <div class="fw-bold text-dark mb-1">Hasil Atribut 2 (Verifikasi Pengiriman & Akurasi)</div>
+                  <div class="d-flex justify-content-between">
+                    <span>Sample Exception Rate (SER):</span>
+                    <strong id="evalSer2">0%</strong>
+                  </div>
+                  <div class="d-flex justify-content-between">
+                    <span>Computed Upper Exception Rate (CUER):</span>
+                    <strong class="text-danger" id="evalCuer2">0%</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="alert" id="evalAlertBox" role="alert">
+              <h5 class="alert-heading fw-bold" id="evalAlertHeading">Kesimpulan Audit</h5>
+              <p id="evalAlertText" class="mb-0"></p>
+            </div>
+
+            <div class="row g-4 mt-2">
+              <div class="col-md-6">
+                <div class="card p-3 border h-100 bg-light">
+                  <h6 class="fw-bold text-dark"><i class="bi bi-diagram-3"></i> Revisi Model Risiko Audit</h6>
+                  <ul class="list-group list-group-flush small mt-2">
+                    <li class="list-group-item bg-transparent d-flex justify-content-between">
+                      <span>Penilaian Risiko Pengendalian (CR):</span>
+                      <strong id="evalCRStatus">-</strong>
+                    </li>
+                    <li class="list-group-item bg-transparent d-flex justify-content-between">
+                      <span>Risiko Deteksi yang Direncanakan (PDR):</span>
+                      <strong id="evalPDRStatus">-</strong>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="card p-3 border h-100 bg-light">
+                  <h6 class="fw-bold text-dark"><i class="bi bi-journal-text"></i> Tindak Lanjut Prosedur Audit (Bab 16 & 17)</h6>
+                  <ul class="small ps-3 mt-2" id="evalActionList"></ul>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    let globalCalculatedN = 93;
+
+    function runCalculation() {
+      const params = {
+        populationSize: document.getElementById('popSize').value,
+        aro: document.getElementById('aro').value,
+        ter: document.getElementById('ter').value,
+        eper: document.getElementById('eper').value
+      };
+
+      google.script.run.withSuccessHandler(function(res) {
+        if (res.success) {
+          globalCalculatedN = res.sampleSize;
+          document.getElementById('resSampleSize').innerText = res.sampleSize + " Item Faktur";
+          document.getElementById('resInterval').innerText = res.interval;
+          document.getElementById('planResultPlaceholder').style.display = 'none';
+          document.getElementById('planResultContent').style.display = 'block';
+        } else {
+          alert("Gagal menghitung: " + res.error);
+        }
+      }).calculateSampleSize(params);
+    }
+
+    function runSampleGeneration() {
+      const start = document.getElementById('startInv').value;
+      const end = document.getElementById('endInv').value;
+      const offset = document.getElementById('randomStart').value;
+
+      google.script.run.withSuccessHandler(function(res) {
+        if (res.success) {
+          const tbody = document.getElementById('sampleTableBody');
+          tbody.innerHTML = '';
+          res.sampleList.forEach(function(item) {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td><strong>#${item.sampleIndex}</strong></td>
+              <td><span class="badge bg-primary text-white">${item.invoiceNumber}</span></td>
+              <td><span class="badge bg-success-subtle text-success">Siap Diuji</span></td>
+            `;
+            tbody.appendChild(tr);
+          });
+          document.getElementById('sampleTableWrapper').style.display = 'block';
+        } else {
+          alert("Gagal menghasilkan sampel: " + res.error);
+        }
+      }).generateSystematicSample(start, end, globalCalculatedN, offset);
+    }
+
+    function goToEvaluation() {
+      const triggerEl = document.querySelector('#eval-tab');
+      bootstrap.Tab.getInstance(triggerEl) ? bootstrap.Tab.getInstance(triggerEl).show() : new bootstrap.Tab(triggerEl).show();
+      runEvaluation();
+    }
+
+    function runEvaluation() {
+      const evalData = {
+        aro: document.getElementById('aro').value,
+        ter: document.getElementById('ter').value,
+        sampleSize: globalCalculatedN,
+        devAttr1: document.getElementById('devAttr1').value,
+        devAttr2: document.getElementById('devAttr2').value
+      };
+
+      google.script.run.withSuccessHandler(function(res) {
+        if (res.success) {
+          document.getElementById('evalSer1').innerText = res.serAttr1 + '%';
+          document.getElementById('evalCuer1').innerText = res.cuerAttr1 + '%';
+          document.getElementById('evalSer2').innerText = res.serAttr2 + '%';
+          document.getElementById('evalCuer2').innerText = res.cuerAttr2 + '%';
+
+          const alertBox = document.getElementById('evalAlertBox');
+          if (res.overallSupported) {
+            alertBox.className = "alert alert-success";
+            document.getElementById('evalAlertHeading').innerHTML = '<i class="bi bi-check-circle-fill"></i> Pengendalian Internal Efektif';
+          } else {
+            alertBox.className = "alert alert-danger";
+            document.getElementById('evalAlertHeading').innerHTML = '<i class="bi bi-exclamation-octagon-fill"></i> Pengendalian Internal Tidak Efektif';
+          }
+          document.getElementById('evalAlertText').innerText = res.conclusionText;
+
+          document.getElementById('evalCRStatus').innerText = res.impactCR;
+          document.getElementById('evalPDRStatus').innerText = res.impactPDR;
+
+          const actionList = document.getElementById('evalActionList');
+          actionList.innerHTML = '';
+          res.nextActionList = res.nextAuditActions || [];
+          res.nextActionList.forEach(function(act) {
+            const li = document.createElement('li');
+            li.className = "mb-1";
+            li.innerText = act;
+            actionList.appendChild(li);
+          });
+        } else {
+          alert("Gagal evaluasi: " + res.error);
+        }
+      }).evaluateAuditSample(evalData);
+    }
+  </script>
+</body>
+</html>
