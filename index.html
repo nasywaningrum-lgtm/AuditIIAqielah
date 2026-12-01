@@ -1,0 +1,363 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kumpulan Tugas Pengauditan dan Asurans II</title>
+
+    <style>
+        :root {
+            --background: #F8F1F3;
+            --surface: #FFFFFF;
+            --pink-light: #F0DDE3;
+            --pink-medium: #E8C9D2;
+            --mauve: #B76E82;
+            --burgundy: #713C4B;
+            --text: #3D3035;
+            --text-muted: #806D74;
+            --border: #E7D5DB;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            margin: 0;
+            padding: 40px 20px;
+            line-height: 1.7;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        /* Header */
+        h1 {
+            color: var(--burgundy);
+            font-size: 32px;
+            line-height: 1.4;
+            letter-spacing: -0.5px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            color: var(--burgundy);
+            border-bottom: 2px solid var(--pink-medium);
+            padding-bottom: 10px;
+            margin-top: 35px;
+            font-size: 22px;
+        }
+
+        /* Profile and description */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-top: 5px solid var(--mauve);
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(113, 60, 75, 0.05);
+        }
+
+        .profile {
+            line-height: 1.9;
+            padding-left: 20px;
+        }
+
+        .profile li {
+            margin-bottom: 3px;
+        }
+
+        .description {
+            margin-top: 20px;
+            text-align: justify;
+        }
+
+        /* Table */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            margin-top: 15px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 600px;
+            border-collapse: collapse;
+            background: var(--surface);
+            box-shadow: 0 4px 15px rgba(113, 60, 75, 0.05);
+        }
+
+        th, td {
+            border: 1px solid var(--border);
+            padding: 14px;
+            text-align: left;
+        }
+
+        th {
+            background-color: var(--pink-light);
+            color: var(--burgundy);
+            font-weight: 600;
+        }
+
+        tbody tr:nth-child(even) {
+            background-color: #FCF8FA;
+        }
+
+        tbody tr:hover {
+            background-color: #F5E7EC;
+            transition: background-color 0.2s ease;
+        }
+
+        /* Links */
+        a {
+            color: var(--mauve);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        a:hover {
+            color: var(--burgundy);
+            text-decoration: underline;
+        }
+
+        .folder-link {
+            white-space: nowrap;
+        }
+
+        .output-link {
+            display: inline-block;
+            background-color: var(--pink-light);
+            color: var(--burgundy);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .output-link:hover {
+            background-color: var(--pink-medium);
+            text-decoration: none;
+        }
+
+        .placeholder {
+            color: var(--text-muted);
+            font-style: italic;
+            font-weight: normal;
+            font-size: 13px;
+        }
+
+        /* Footer */
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 12px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+
+            h2 {
+                font-size: 19px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .description {
+                text-align: left;
+            }
+
+            th, td {
+                padding: 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Main Header -->
+    <h1>
+        Kumpulan Tugas Pengauditan dan Asurans II
+        [Pertemuan 8–13]
+    </h1>
+
+    <!-- Student Profile and Description -->
+    <div class="card">
+
+        <ul class="profile">
+            <li>Nama: Aqielah Nasywa Ningrum</li>
+            <li>NIM: 12030124120023</li>
+            <li>Mata Kuliah: Pengauditan dan Asurans II</li>
+            <li>Kelas: E</li>
+        </ul>
+
+        <p class="description">
+            Link ini berisikan dokumentasi atas pembelajaran
+            Pengauditan dan Asurans II yang mencakup Kertas Kerja
+            Pemeriksaan (KKP), simulasi kasus, hingga video
+            pembelajaran yang dibuat dengan bantuan Google Vids AI.
+        </p>
+
+    </div>
+
+    <!-- Quick Access Table -->
+    <h2>Ringkasan & Akses Cepat</h2>
+
+    <div class="table-container">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Pertemuan</th>
+                    <th>Folder Repository</th>
+                    <th>Tautan Output</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Pertemuan 8</td>
+
+                    <td>
+                        <a class="folder-link"
+                           href="https://github.com/nasywaningrum-lgtm/AuditIIAqielah/tree/main/PERTEMUAN%208">
+                            PERTEMUAN 8
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="placeholder">
+                            Link output akan ditambahkan
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pertemuan 9</td>
+
+                    <td>
+                        <a class="folder-link"
+                           href="https://github.com/nasywaningrum-lgtm/AuditIIAqielah/tree/main/PERTEMUAN%209">
+                            PERTEMUAN 9
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="placeholder">
+                            Link output akan ditambahkan
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pertemuan 10</td>
+
+                    <td>
+                        <a class="folder-link"
+                           href="https://github.com/nasywaningrum-lgtm/AuditIIAqielah/tree/main/PERTEMUAN%2010">
+                            PERTEMUAN 10
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="placeholder">
+                            Link output akan ditambahkan
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pertemuan 11</td>
+
+                    <td>
+                        <a class="folder-link"
+                           href="https://github.com/nasywaningrum-lgtm/AuditIIAqielah/tree/main/PERTEMUAN%2011">
+                            PERTEMUAN 11
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="placeholder">
+                            Link output akan ditambahkan
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pertemuan 12</td>
+
+                    <td>
+                        <a class="folder-link"
+                           href="https://github.com/nasywaningrum-lgtm/AuditIIAqielah/tree/main/PERTEMUAN%2012">
+                            PERTEMUAN 12
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="placeholder">
+                            Link output akan ditambahkan
+                        </span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td>Pertemuan 13</td>
+
+                    <td>
+                        <a class="folder-link"
+                           href="https://github.com/nasywaningrum-lgtm/AuditIIAqielah/tree/main/PERTEMUAN%2013">
+                            PERTEMUAN 13
+                        </a>
+                    </td>
+
+                    <td>
+                        <span class="placeholder">
+                            Link output akan ditambahkan
+                        </span>
+                    </td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        © 2026 Aqielah Nasywa Ningrum
+        <br>
+        Pengauditan dan Asurans II — Kelas E
+    </div>
+
+</div>
+
+</body>
+</html>
+
